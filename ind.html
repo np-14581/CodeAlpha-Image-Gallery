@@ -1,0 +1,293 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+     <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Image Gallery</title>
+
+      <style>
+         *{
+               margin:0;
+               padding:0;
+               box-sizing:border-box;
+               font-family:Arial, sans-serif;
+            }
+
+         body{
+             background:#f5f5f500;
+              padding:20px;
+            }
+
+            h1{
+                text-align:center;
+                margin-bottom:20px;
+                color:#333;
+            }
+
+/* Filter Buttons */
+            .filter-buttons{
+                text-align:center;
+                margin-bottom:20px;
+            }
+
+            .filter-buttons button{
+                padding:10px 20px;
+                margin:5px;
+                border:none;
+                border-radius:25px;
+                background:#333;
+                color:white;
+                cursor:pointer;
+                transition:0.3s;
+            }
+
+            .filter-buttons button:hover,
+            .filter-buttons button.active{
+                background:#ff5722;
+            }
+
+/* Gallery Grid */
+            .gallery{
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+                gap:15px;
+            }
+
+            .gallery-item{
+                overflow:hidden;
+                border-radius:10px;
+                position:relative;
+            }
+
+            .gallery-item img{
+                width:100%;
+                height:250px;
+                object-fit:cover;
+                cursor:pointer;
+                transition:transform 0.5s ease, filter 0.5s ease;
+            }
+
+            .gallery-item:hover img{
+                transform:scale(1.1);
+                filter:brightness(80%);
+            }
+
+        /* Lightbox */
+            .lightbox{
+                display:none;
+                position:fixed;
+                z-index:1000;
+                top:0;
+                left:0;
+                width:100%;
+                height:100%;
+                background:rgba(0,0,0,0.9);
+                justify-content:center;
+                align-items:center;
+            }
+
+                .lightbox img{
+                  max-width:80%;
+                  max-height:80%;
+                  border-radius:10px;
+                  animation:fadeIn 0.4s;
+                }
+
+                @keyframes fadeIn{
+                 from{
+                     opacity:0;
+                     transform:scale(0.8);
+                    }
+                  to{
+                     opacity:1;
+                     transform:scale(1);
+                    }
+                }
+
+                .close{
+                    position:absolute;
+                    top:20px;
+                    right:30px;
+                    font-size:40px;
+                    color:white;
+                    cursor:pointer;
+                }
+
+        /* Navigation Buttons */
+                .prev, .next{
+                    position:absolute;
+                    top:50%;
+                    transform:translateY(-50%);
+                    font-size:40px;
+                    color:rgba(174, 192, 14, 0.801);
+                    cursor:pointer;
+                    padding:10px;
+                    user-select:none;
+                }
+
+                .prev{
+                  left:30px;
+                }
+
+               .next{
+                 right:30px;
+                }
+
+        /* Responsive */
+            @media(max-width:768px){
+                .gallery{
+                     grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+                }
+
+                .lightbox img{
+                    max-width:95%;
+                    max-height:75%;
+                }
+
+                .prev,.next{
+                    font-size:30px;
+                }
+            }
+        </style>
+   </head>
+    <body>
+
+      <h1>Image Gallery</h1>
+
+      <div class="filter-buttons">
+          <button class="active" onclick="filterImages('all')">All</button>
+          <button onclick="filterImages('nature')">Nature</button>
+          <button onclick="filterImages('city')">City</button>
+          <button onclick="filterImages('animals')">Animals</button>
+      </div>
+
+       <div class="gallery">
+
+            <div class="gallery-item nature">
+                <img src="natural1.jpg" alt="Nature">
+            </div>
+
+            <div class="gallery-item city">
+                <img src="city.jpg" alt="City">
+            </div>
+
+            <div class="gallery-item animals">
+                <img src="animal.jpg" alt="Animal">
+            </div>
+
+            <div class="gallery-item nature">
+                <img src="natural2.jpg" alt="Nature">
+            </div>
+
+            <div class="gallery-item city">
+                <img src="city1.jpg" alt="City">
+            </div>
+
+            <div class="gallery-item animals">
+              <img src="animal1.jpg" alt="Animal">
+            </div>
+
+        </div>
+
+<!-- Lightbox -->
+        <div class="lightbox" id="lightbox">
+
+            <span class="close">&times;</span>
+
+            <span class="prev">&#10094;</span>
+
+            <img id="lightbox-img">
+
+            <span class="next">&#10095;</span>
+
+        </div>
+
+        <script>
+
+                const images = document.querySelectorAll('.gallery img');
+                const lightbox = document.getElementById('lightbox');
+                const lightboxImg = document.getElementById('lightbox-img');
+                const closeBtn = document.querySelector('.close');
+                const nextBtn = document.querySelector('.next');
+                const prevBtn = document.querySelector('.prev');
+
+                let currentIndex = 0;
+
+// Open Lightbox
+                images.forEach((img,index)=>{
+                    img.addEventListener('click',()=>{
+                        currentIndex = index;
+                        showImage();
+                        lightbox.style.display = 'flex';
+                    });
+                });
+
+            function showImage(){
+                lightboxImg.src = images[currentIndex].src;
+            }
+
+        // Next Image
+            nextBtn.addEventListener('click',()=>{
+                currentIndex = (currentIndex + 1) % images.length;
+                showImage();
+            });
+
+            // Previous Image
+            prevBtn.addEventListener('click',()=>{
+                currentIndex = (currentIndex - 1 + images.length) % images.length;
+                showImage();
+            });
+
+            // Close Lightbox
+            closeBtn.addEventListener('click',()=>{
+                lightbox.style.display = 'none';
+            });
+
+            lightbox.addEventListener('click',(e)=>{
+                if(e.target === lightbox){
+                    lightbox.style.display = 'none';
+                }
+            });
+
+        // Keyboard Navigation
+            document.addEventListener('keydown',(e)=>{
+                if(lightbox.style.display === 'flex'){
+                    if(e.key === 'ArrowRight'){
+                        currentIndex = (currentIndex + 1) % images.length;
+                        showImage();
+                    }
+                    if(e.key === 'ArrowLeft'){
+                        currentIndex = (currentIndex - 1 + images.length) % images.length;
+                        showImage();
+                    }
+                    if(e.key === 'Escape'){
+                        lightbox.style.display = 'none';
+                    }
+                }
+            });
+
+            // Filter Images
+            function filterImages(category){
+
+                const items = document.querySelectorAll('.gallery-item');
+
+                items.forEach(item=>{
+                    if(category === 'all' || item.classList.contains(category)){
+                        item.style.display='block';
+                    }else{
+                        item.style.display='none';
+                    }
+                });
+
+                document.querySelectorAll('.filter-buttons button')
+                .forEach(btn=>btn.classList.remove('active'));
+
+                event.target.classList.add('active');
+            }
+
+        </script>
+
+    </body>
+</html>
+
